@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Simple Artillery Game — артиллерийский симулятор</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <div id="ui">
+    <!-- ГЛАВНОЕ МЕНЮ -->
+    <div id="screen-menu" class="screen">
+      <div class="menu-wrap">
+        <div class="menu-top">
+          <div class="game-title">SIMPLE ARTILLERY GAME</div>
+          <div class="game-subtitle">артиллерийский симулятор · этап 1: прототип</div>
+        </div>
+        <div class="menu-mid">
+          <div class="menu-park">
+            <div class="panel-title">ПАРК ОРУДИЙ</div>
+            <div id="menu-carousel" class="carousel"></div>
+          </div>
+          <div class="menu-side">
+            <div class="panel-title">СНАРЯЖЕНИЕ</div>
+            <div id="menu-loadout" class="loadout"></div>
+            <div class="menu-buttons">
+              <button id="btn-settings" class="btn">НАСТРОЙКИ</button>
+              <button id="btn-help" class="btn">УПРАВЛЕНИЕ</button>
+              <button id="btn-battle" class="btn btn-primary btn-big">В БОЙ!</button>
+            </div>
+            <div class="menu-note">Противник подбирается под эпоху выбранного орудия.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- БРИФИНГ -->
+    <div id="screen-briefing" class="screen hidden">
+      <div class="brief-wrap">
+        <div class="panel-title">БОЕВОЕ ПРИКАЗЫВАНИЕ</div>
+        <div class="brief-cols">
+          <div class="brief-left">
+            <canvas id="brief-map" width="460" height="460"></canvas>
+            <div class="brief-maplegend">
+              <span class="lg lg-red">противник</span>
+              <span class="lg lg-blue">позиции орудия</span>
+            </div>
+          </div>
+          <div class="brief-right">
+            <div id="brief-task" class="brief-task"></div>
+            <div class="brief-block"><b>Погода:</b> <span id="brief-weather"></span></div>
+            <div class="brief-block"><b>Состав противника:</b><div id="brief-enemy" class="enemy-list"></div></div>
+            <div class="brief-block">
+              <b>Огневая позиция:</b>
+              <div id="brief-positions" class="pos-list"></div>
+            </div>
+            <div class="brief-actions">
+              <button id="btn-brief-back" class="btn">НАЗАД</button>
+              <button id="btn-deploy" class="btn btn-primary" disabled>ЗАНЯТЬ ПОЗИЦИЮ</button>
+            </div>
+            <div id="brief-seed" class="brief-seed"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="screen-hud" class="screen hidden overlay">
+      <div class="hud-top-left">
+        <div id="hud-task">Целей: —</div>
+        <div id="hud-timer">00:00</div>
+      </div>
+      <div class="hud-top-center">
+        <div id="hud-corr" class="hidden"></div>
+      </div>
+      <div class="hud-top-right">
+        <canvas id="hud-minimap" width="190" height="190"></canvas>
+      </div>
+      <div class="hud-bottom-left">
+        <div id="hud-weather">—</div>
+        <div id="hud-soil">—</div>
+        <div id="hud-drift" class="warn"></div>
+      </div>
+      <div class="hud-bottom-center">
+        <div class="hud-gun-row">
+          <span id="hud-mode" class="hud-badge"></span>
+          <span id="hud-azimuth"></span>
+          <span id="hud-elev"></span>
+          <span id="hud-range"></span>
+        </div>
+        <div id="hud-shells" class="hud-shells"></div>
+        <div id="hud-charges" class="hud-charges"></div>
+        <div class="hud-reload"><div id="hud-reload-bar"></div></div>
+        <button id="btn-fire" class="btn btn-primary btn-fire">ОГОНЬ</button>
+      </div>
+      <div class="hud-bottom-right">
+        <div class="hud-label">ПОПРАВКИ (шаг)</div>
+        <select id="hud-step" class="hud-select">
+          <option value="25">25 м</option>
+          <option value="50" selected>50 м</option>
+          <option value="100">100 м</option>
+        </select>
+        <div class="cor-grid">
+          <button id="btn-cor-farther" class="btn btn-cor">ДАЛЬШЕ</button>
+          <button id="btn-cor-left" class="btn btn-cor">ЛЕВЕЕ</button>
+          <button id="btn-cor-right" class="btn btn-cor">ПРАВЕЕ</button>
+          <button id="btn-cor-closer" class="btn btn-cor">БЛИЖЕ</button>
+        </div>
+        <div class="hud-keys">Пробел — огонь · M — ручной режим · C — траектория · Esc — пауза</div>
+      </div>
+      <button id="btn-pause" class="btn hud-pause">II</button>
+    </div>
+
+    <!-- ОТЧЁТ -->
+    <div id="screen-report" class="screen hidden overlay">
+      <div class="report-box">
+        <div id="report-title" class="report-title">ПОБЕДА</div>
+        <div id="report-body" class="report-body"></div>
+        <div class="report-actions">
+          <button id="btn-report-menu" class="btn">В АНГАР</button>
+          <button id="btn-report-retry" class="btn btn-primary">ЕЩЁ РАЗ</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal" class="hidden"></div>
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <!-- three.js r128: CDN для онлайн-запуска, локальный файл — резерв для офлайна -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>if (!window.THREE) document.write('<script src="lib/three.min.js"><\/script>');</script>
+  <script src="js/util.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/terrain.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/ballistics.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/gun.js"></script>
+  <script src="js/targets.js"></script>
+  <script src="js/mission.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

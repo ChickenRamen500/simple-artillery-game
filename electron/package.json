@@ -1,0 +1,44 @@
+{
+  "name": "simple-artillery-game",
+  "version": "0.1.0",
+  "description": "Simple Artillery Game — артиллерийский симулятор (этап 1)",
+  "main": "main.js",
+  "author": "ChickenRamen500",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "org.simpleartillerygame.app",
+    "productName": "Simple Artillery Game",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "../",
+        "to": ".",
+        "filter": [
+          "index.html",
+          "css/**/*",
+          "js/**/*",
+          "lib/**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  }
+}
